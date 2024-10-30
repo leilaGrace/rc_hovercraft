@@ -1,2 +1,18 @@
-##incldue(Servo.h)
-/* why */ 
+#incldue(Servo.h)
+// global variables 
+const int ch3Pin = 10;
+int ch3Value;
+
+void setup(){
+	pinMode(13, OUTPUT);
+	pinMode(ch3Pin, INPUT);
+	Serial.begin(9600);
+}
+void(loop){
+	digitalWrite(13, HIGH);
+	ch3Value=pulseIn(ch3Pin, HIGH);
+	Serial.print("ch3Value = ");
+	Serial.print(ch3Value);
+	Serial.print('\n');
+	digitalWrite(13,LOW);
+}
