@@ -2,7 +2,7 @@
 1: Read in data from the displacement sensor 
 2: Read in data from the accelerometers
 3: Output to a Motor when too close to the wall
-USE thrustMotor and liftMotor variables */
+USE thrustMotor and liftMotor variables */ 
 
 // global variables 
 
