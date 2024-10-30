@@ -18,6 +18,7 @@ float motorGain =1;
 //motor2
 const int motorPin2 = 6; //pin number connected to motor
 int motorState2 = 5000; // motor ranges from 0 to 255
+int motorValue2 = 0;
 
 //1: Reflective Object Displacement Sensor Input
 const int dispIn = A0;  
@@ -28,36 +29,26 @@ const int yAccelIn = A2;//2: Y Acceleration sensor input
 int yAccelValue = 0;    //2: Y Acceleration value 
 const int zAccelIn = A3;//2: Z Acceleraton sensor input 
 int zAccelValue = 0;    //2: Z Acceleration value 
+
+int off = 0; // testing variable
    
 
 //Arduino Specific: initialize the environment
 
 void setup() { 
-pinMode(motorPin,OUTPUT);     //1: The microcontroller LED is connected to D13, set as an output
+pinMode(motorPin,OUTPUT); //1: The microcontroller LED is connected to D13, set as an output
+pinMode(motorPin2,OUTPUT);
 pinMode(dispIn,INPUT);        //1: Set displacement for input
-Serial.begin(9600);           //1: Turn on serial port to provide diagnositics
 pinMode(xAccelIn,INPUT);      //2: Set X Acceleration for input
 pinMode(yAccelIn,INPUT);      //2: Set Y Acceleration for input
 pinMode(zAccelIn,INPUT);      //2: Set Z Acceleration for input
-pinMode(motorPin,OUTPUT);     //3: Set motor pin as output
+Serial.begin(9600);           //1: Turn on serial port to provide diagnositics
 analogReference(EXTERNAL);
+pinMode(13, OUTPUT);
 }
-                        
-//Arudiuno Specific: Main program loop
-void loop() {           
-  digitalWrite(13,HIGH);// Set the LED to a high state (5V)
-  dispValue = analogRead(dispIn); //1: Read in displacement 
-  xAccelValue=analogRead(xAccelIn);//2: Read in X acceleration
-  yAccelValue=analogRead(yAccelIn);//2: Read in Y acceleration
-  zAccelValue=analogRead(zAccelIn);//2: Read in Z acceleration
-  
-  motorValue = motorGain*(dispValue-motorDispSetPoint);//3: displacement < setpoint turn on motor
-  if(motorValue <= 5) motorValue = 0;                  //3: Implementation of a dead-band at lowerend
-  if(motorValue >= motorValueMax) motorValue = motorValueMax; //3: Implementation of a dead-band at upperend
 
-  analogWrite(motorPin, motorValue); //3: Output value to motor
-  
-  Serial.print("disp = ");   //1: Write string to console
+void printDiagnostics() {
+ Serial.print("disp = ");   //1: Write string to console
   Serial.print(dispValue);   //1: Write string to console
   Serial.print(" xAccel = ");//2: Write string to console
   Serial.print(xAccelValue); //2: Write string to console
@@ -65,7 +56,29 @@ void loop() {
   Serial.print(yAccelValue); //2: Write string to console
   Serial.print(" zAccel = ");//2: Write string to console 
   Serial.print(zAccelValue); //2: Write string to console 
-  Serial.print('\n');        //1: Go to new string on console
+  Serial.print();
+}
+                        
+//Arudiuno Specific: Main program loop
+void loop() {           
+  digitalWrite(13,HIGH);// Set the LED to a high state (5V)
+
+
+  dispValue = analogRead(dispIn); //1: Read in displacement 
+  xAccelValue=analogRead(xAccelIn);//2: Read in X acceleration
+  yAccelValue=analogRead(yAccelIn);//2: Read in Y acceleration
+  zAccelValue=analogRead(zAccelIn);//2: Read in Z acceleration
+  
+  motorValue = motorGain*(dispValue-motorDispSetPoint);//3: displacement < setpoint turn on motor
+
+  if(motorValue <= 5) motorValue = 0;                  //3: Implementation of a dead-band at lowerend
+  if(motorValue >= motorValueMax) motorValue = motorValueMax; //3: Implementation of a dead-band at upperend
+
+  analogWrite(motorPin, motorValue); //3: Output value to motor
+  analogWrite(motorPin2, motorValue); 
+
+  printDiagnostics();
+
   delay(10);                 //1: Small delay
   digitalWrite(13,LOW);      //1: Set the LED to a low state (0V)
   delay(10);                 //1: Small delay
